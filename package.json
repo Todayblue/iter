@@ -19,6 +19,7 @@
     "verify": "pnpm agent:check && pnpm typecheck && pnpm test && pnpm build"
   },
   "dependencies": {
+    "@react-router/node": "^8.3.1",
     "@xstate/react": "^6.1.0",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.2.6",
