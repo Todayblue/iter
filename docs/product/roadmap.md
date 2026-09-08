@@ -18,11 +18,14 @@ Goal: let a guitarist hear, find, and play 3rds or 7ths through a major ii-V-I w
 
 ## V1.1 — Guide Path
 
-Turn guide tones into voice-leading practice.
+Turn guide tones into register-aware voice-leading practice. The detailed release contract lives in `docs/specs/v1.1.md`.
 
-- 7 -> 3 and 3 -> 7 movement through ii-V-I.
-- Nearest guide-tone target.
-- Show movement such as same note or semitone distance after the answer.
+- Add a dedicated Guide Path mode alongside Thirds and Sevenths.
+- Practice `7 -> 3 -> 7` or `3 -> 7 -> 3` through major ii-V-I.
+- Judge the nearest target in the register the player actually established on guitar.
+- Add progressive Ear / Guided / Beginner assistance, Hear Transition playback, and post-answer theory feedback.
+- Keep audio failure/recovery fail closed and retain V1 Thirds/Sevenths regression behavior.
+- Keep V1.1 local-only: no accounts, cloud history, or raw-audio storage.
 
 ## V1.2 — Constraints
 
