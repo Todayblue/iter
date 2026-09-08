@@ -1,5 +1,11 @@
-import { normalizePitchClass } from "../music";
+import {
+  frequencyToMidi,
+  normalizePitchClass,
+  roundedMidiFromFrequency,
+} from "../music";
 import type { PitchCandidate } from "./types";
+
+export { frequencyToMidi, roundedMidiFromFrequency } from "../music";
 
 export interface YinPitchDetectorOptions {
   readonly minFrequency?: number;
@@ -17,12 +23,8 @@ export const DEFAULT_YIN_OPTIONS: Required<YinPitchDetectorOptions> = {
   minRms: 0.008,
 };
 
-export function frequencyToMidi(frequency: number): number {
-  return 69 + 12 * Math.log2(frequency / 440);
-}
-
 export function frequencyToPitchClass(frequency: number) {
-  return normalizePitchClass(Math.round(frequencyToMidi(frequency)));
+  return normalizePitchClass(roundedMidiFromFrequency(frequency));
 }
 
 function parabolicMinimum(values: Float64Array, index: number): number {

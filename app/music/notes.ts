@@ -76,10 +76,73 @@ const NOTE_TO_PITCH_CLASS: Record<string, PitchClass> = {
   Cb: 11,
 };
 
+const SCIENTIFIC_NOTE_NAMES = SHARP_NOTE_NAMES;
+
 export function normalizePitchClass(value: number): PitchClass {
   const normalized = ((Math.round(value) % 12) + 12) % 12;
   return normalized as PitchClass;
 }
+
+/**
+ * Converts a frequency using the same A4=440 MIDI representation used by the
+ * audio pitch pipeline. The result is intentionally not rounded here.
+ */
+export function frequencyToMidi(frequency: number): number {
+  return 69 + 12 * Math.log2(frequency / 440);
+}
+
+export function roundedMidiFromFrequency(frequency: number): number {
+  return Math.round(frequencyToMidi(frequency));
+}
+
+/**
+ * Formats a MIDI note using Scientific Pitch Notation (MIDI 60 is C4).
+ * MIDI values are rounded because Iter's answer identity is an integer MIDI
+ * note at the Stable Note boundary.
+ */
+export function scientificPitchNotation(midi: number): string {
+  if (!Number.isFinite(midi)) {
+    throw new Error(`Invalid MIDI note: ${midi}`);
+  }
+  const roundedMidi = Math.round(midi);
+  const pitchClass = normalizePitchClass(roundedMidi);
+  const octave = Math.floor(roundedMidi / 12) - 1;
+  return `${SCIENTIFIC_NOTE_NAMES[pitchClass]}${octave}`;
+}
+
+export function scientificPitchNotationForNote(noteName: string, midi: number): string {
+  if (!Number.isFinite(midi)) {
+    throw new Error(`Invalid MIDI note: ${midi}`);
+  }
+  const match = noteName.trim().match(/^([A-Ga-g])([#b♯♭]*)$/);
+  if (!match) {
+    throw new Error(`Invalid spelled note name: ${noteName}`);
+  }
+  const naturalPitchClass = ({
+    C: 0,
+    D: 2,
+    E: 4,
+    F: 5,
+    G: 7,
+    A: 9,
+    B: 11,
+  } as Record<string, number>)[match[1].toUpperCase()];
+  const accidental = match[2].replaceAll("♯", "#").replaceAll("♭", "b");
+  const accidentalOffset = accidental.split("").reduce(
+    (offset, symbol) => offset + (symbol === "#" ? 1 : -1),
+    0,
+  );
+  const roundedMidi = Math.round(midi);
+  const octaveNumerator = roundedMidi - naturalPitchClass - accidentalOffset;
+  if (octaveNumerator % 12 !== 0) {
+    throw new Error(`Spelled note ${noteName} does not match MIDI ${midi}`);
+  }
+  const octave = octaveNumerator / 12 - 1;
+  return `${match[1].toUpperCase()}${accidental}${octave}`;
+}
+
+export const midiToScientificPitchNotation = scientificPitchNotation;
+export const formatScientificPitchNotation = scientificPitchNotation;
 
 export function pitchClassFromNote(note: string | number): PitchClass {
   if (typeof note === "number") {

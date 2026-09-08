@@ -1,5 +1,14 @@
-import { chromaticFunctionLabel, targetPitchClass } from "../music";
-import type { Chord, TargetFunction } from "../music";
+import {
+  chromaticFunctionLabel,
+  judgeGuidePathTransitionFromFrequency,
+  targetPitchClass,
+} from "../music";
+import type {
+  Chord,
+  GuidePathJudgement,
+  GuidePathTransition,
+  TargetFunction,
+} from "../music";
 import type { StableNote } from "../audio";
 import type { PitchClass } from "../music";
 
@@ -25,3 +34,13 @@ export function judgeStableNoteEvent(
 ): StableNoteJudgement {
   return judgeStableNote(chord, targetFunction, note.pitchClass);
 }
+
+export function judgeGuidePathStableNote(
+  transition: GuidePathTransition,
+  source: StableNote,
+  observed: StableNote,
+): GuidePathJudgement {
+  return judgeGuidePathTransitionFromFrequency(transition, source, observed);
+}
+
+export const judgeGuidePathStableNoteEvent = judgeGuidePathStableNote;
