@@ -2,6 +2,8 @@
 
 ## V1.0 — Foundation and target hearing
 
+Status: Released as `v1.0.0` on 2026-09-08. See `docs/releases/v1.0.0.md` for closeout evidence.
+
 Goal: let a guitarist hear, find, and play 3rds or 7ths through a major ii-V-I while Iter listens and checks the answer.
 
 - Choose key from all 12 keys.
