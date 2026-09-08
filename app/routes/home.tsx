@@ -1,8 +1,19 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import type { Route } from "./+types/home";
-import { KEY_OPTIONS, type KeyName, type TargetFunction } from "../music";
-import { loadPreferences, savePreferences } from "../persistence";
+import {
+  GUIDE_PATH_3_7_3,
+  GUIDE_PATH_7_3_7,
+  KEY_OPTIONS,
+  type KeyName,
+  type TargetFunction,
+} from "../music";
+import {
+  ASSISTANCE_PRESET_OPTIONS,
+  type AssistancePreset,
+  type PracticeMode,
+} from "../practice";
+import { savePreferences, loadPreferences } from "../persistence";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -16,24 +27,54 @@ export default function Home() {
   const saved = loadPreferences();
   const [key, setKey] = useState<KeyName>(saved.key);
   const [targetFunction, setTargetFunction] = useState<TargetFunction>(saved.targetFunction);
+  const [practiceMode, setPracticeMode] = useState<PracticeMode>(saved.practiceMode);
+  const [guidePathStart, setGuidePathStart] = useState<TargetFunction>(saved.guidePathStart);
+  const [assistancePreset, setAssistancePreset] = useState<AssistancePreset>(saved.assistancePreset);
 
   function updateKey(nextKey: KeyName): void {
     setKey(nextKey);
     savePreferences({ ...loadPreferences(), key: nextKey });
   }
 
-  function updateTarget(nextTarget: TargetFunction): void {
+  function updateMode(nextMode: PracticeMode): void {
+    setPracticeMode(nextMode);
+    const nextTarget = nextMode === "sevenths" ? "seventh" : nextMode === "thirds" ? "third" : targetFunction;
     setTargetFunction(nextTarget);
-    savePreferences({ ...loadPreferences(), targetFunction: nextTarget });
+    savePreferences({ ...loadPreferences(), practiceMode: nextMode, targetFunction: nextTarget });
+  }
+
+  function updateGuidePathStart(nextStart: TargetFunction): void {
+    setGuidePathStart(nextStart);
+    savePreferences({ ...loadPreferences(), guidePathStart: nextStart });
+  }
+
+  function updateAssistance(nextPreset: AssistancePreset): void {
+    setAssistancePreset(nextPreset);
+    savePreferences({ ...loadPreferences(), assistancePreset: nextPreset });
   }
 
   function startPractice(): void {
+    const selectedTarget = practiceMode === "sevenths"
+      ? "seventh"
+      : practiceMode === "thirds"
+        ? "third"
+        : targetFunction;
     savePreferences({
       ...loadPreferences(),
       key,
-      targetFunction,
+      targetFunction: selectedTarget,
+      practiceMode,
+      guidePathStart,
+      assistancePreset,
     });
-    navigate(`/practice?key=${encodeURIComponent(key)}&target=${targetFunction}`);
+    const params = new URLSearchParams({
+      key,
+      mode: practiceMode,
+      target: selectedTarget,
+      path: guidePathStart,
+      assistance: assistancePreset,
+    });
+    navigate(`/practice?${params.toString()}`);
   }
 
   return (
@@ -92,24 +133,92 @@ export default function Home() {
           </select>
 
           <fieldset className="function-fieldset">
-            <legend className="field-label">Practice function</legend>
-            <div className="segmented-control">
-              {(["third", "seventh"] as const).map((value) => (
-                <label key={value} className={`segment ${targetFunction === value ? "selected" : ""}`}>
-                  <input
-                    type="radio"
-                    name="target-function"
-                    value={value}
-                    checked={targetFunction === value}
-                    onChange={() => updateTarget(value)}
-                  />
-                  <span>{value === "third" ? "Thirds" : "Sevenths"}</span>
-                  <small>{value === "third" ? "Color" : "Direction"}</small>
-                </label>
-              ))}
+            <legend className="field-label">Practice mode</legend>
+            <div className="segmented-control practice-mode-control">
+              <label className={`segment ${practiceMode === "thirds" ? "selected" : ""}`}>
+                <input
+                  type="radio"
+                  name="practice-mode"
+                  value="thirds"
+                  checked={practiceMode === "thirds"}
+                  onChange={() => updateMode("thirds")}
+                />
+                <span>Thirds</span>
+                <small>Color</small>
+              </label>
+              <label className={`segment ${practiceMode === "sevenths" ? "selected" : ""}`}>
+                <input
+                  type="radio"
+                  name="practice-mode"
+                  value="sevenths"
+                  checked={practiceMode === "sevenths"}
+                  onChange={() => updateMode("sevenths")}
+                />
+                <span>Sevenths</span>
+                <small>Direction</small>
+              </label>
+              <label className={`segment ${practiceMode === "guide-path" ? "selected" : ""}`}>
+                <input
+                  type="radio"
+                  name="practice-mode"
+                  value="guide-path"
+                  checked={practiceMode === "guide-path"}
+                  onChange={() => updateMode("guide-path")}
+                />
+                <span>Guide Path</span>
+                <small>Voice-leading</small>
+              </label>
             </div>
           </fieldset>
 
+          {practiceMode === "guide-path" && (
+            <div className="guide-setup-fields">
+              <fieldset className="function-fieldset">
+                <legend className="field-label">Fixed path</legend>
+                <div className="choice-list">
+                  <label className={`choice-row ${guidePathStart === "seventh" ? "selected" : ""}`}>
+                    <input
+                      type="radio"
+                      name="guide-path-start"
+                      value="seventh"
+                      checked={guidePathStart === "seventh"}
+                      onChange={() => updateGuidePathStart("seventh")}
+                    />
+                    <span>
+                      <strong>Start on 7th</strong>
+                      <small>{GUIDE_PATH_7_3_7.label}</small>
+                    </span>
+                  </label>
+                  <label className={`choice-row ${guidePathStart === "third" ? "selected" : ""}`}>
+                    <input
+                      type="radio"
+                      name="guide-path-start"
+                      value="third"
+                      checked={guidePathStart === "third"}
+                      onChange={() => updateGuidePathStart("third")}
+                    />
+                    <span>
+                      <strong>Start on 3rd</strong>
+                      <small>{GUIDE_PATH_3_7_3.label}</small>
+                    </span>
+                  </label>
+                </div>
+              </fieldset>
+
+              <label className="field-label" htmlFor="assistance-select">Assistance</label>
+              <select
+                id="assistance-select"
+                className="select-control"
+                value={assistancePreset}
+                onChange={(event) => updateAssistance(event.target.value as AssistancePreset)}
+              >
+                {ASSISTANCE_PRESET_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>{option.label}</option>
+                ))}
+              </select>
+              <p className="microcopy">Guided starts with the movement relationship. Stronger hints stay manual.</p>
+            </div>
+          )}
           <button type="submit" className="primary-button start-button">
             Start practice
             <span aria-hidden="true">↗</span>

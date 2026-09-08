@@ -72,5 +72,9 @@ export interface AudioDevice {
 
 export interface ChordOutputPort {
   playChord(chord: import("../music").Chord): Promise<void>;
+  playTransition?(
+    source: import("../music").Chord,
+    destination: import("../music").Chord,
+  ): Promise<void>;
   dispose(): void;
 }

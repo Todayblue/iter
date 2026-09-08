@@ -22,6 +22,10 @@ test("renders the non-audio practice shell without opening a microphone", async 
   await page.getByRole("button", { name: "Show hint" }).click();
   await expect(page.getByRole("img", { name: "Guitar fretboard hint" })).toBeVisible();
   await expect(page.getByText("All target positions")).toBeVisible();
+  await page.getByRole("button", { name: "Show Degree Map hint" }).click();
+  await expect(page.getByText("Chord-tone map")).toBeVisible();
+  await page.getByRole("button", { name: "Show Note Reveal hint" }).click();
+  await expect(page.getByText("Any octave is correct.")).toBeVisible();
 });
 
 test("keeps settings and privacy guidance available", async ({ page }) => {
@@ -30,6 +34,13 @@ test("keeps settings and privacy guidance available", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Make the signal feel like yours." })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Choose a microphone" })).toBeVisible();
   await expect(page.getByText("No upload, recording, or raw-audio storage path exists.")).toBeVisible();
+
+  const modeGroup = page.getByRole("group", { name: "Default practice mode" });
+  const classicTargetGroup = page.getByRole("group", { name: "Classic target" });
+  await modeGroup.getByRole("radio", { name: "Guide Path" }).check();
+  await classicTargetGroup.getByRole("radio", { name: "Sevenths" }).check();
+  await expect(modeGroup.getByRole("radio", { name: "Guide Path" })).toBeChecked();
+  await expect(classicTargetGroup.getByRole("radio", { name: "Sevenths" })).toBeChecked();
 });
 
 test("keeps start controls keyboard operable", async ({ page }) => {
@@ -58,6 +69,41 @@ test("keeps critical practice UI inside a mobile viewport", async ({ page }) => 
     () => document.documentElement.scrollWidth > window.innerWidth + 1,
   );
   expect(hasPageOverflow).toBe(false);
+});
+
+test("offers both fixed Guide Path choices and assistance presets", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("radio", { name: "Guide Path" }).check();
+
+  await expect(page.getByRole("radio", { name: /Start on 7th/ })).toBeChecked();
+  await expect(page.getByRole("radio", { name: /Start on 3rd/ })).toBeVisible();
+  await expect(page.getByLabel("Assistance")).toHaveValue("guided");
+  await page.getByRole("radio", { name: /Start on 3rd/ }).check();
+  await page.getByRole("button", { name: /Start practice/ }).click();
+  await expect(page).toHaveURL(/mode=guide-path/);
+  await expect(page).toHaveURL(/path=third/);
+});
+
+test("renders the browser-safe Guide Path anchor shell without opening a microphone", async ({ page }) => {
+  await page.goto("/practice?key=C&mode=guide-path&path=seventh&assistance=guided");
+
+  await expect(page).toHaveTitle("Practice · Iter");
+  await expect(page.getByRole("heading", { name: "Guide Path · 7 -> 3 -> 7" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Establish: 7th" })).toBeVisible();
+  await expect(page.getByText("Fretboard hidden")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Hear transition" })).toBeDisabled();
+  await expect(page.getByLabel("Assistance")).toHaveValue("guided");
+  await page.getByRole("button", { name: /Show Position hint/ }).click();
+  await expect(page.getByRole("img", { name: "Guitar fretboard hint" })).toBeVisible();
+  await expect(page.getByText("Anchor positions")).toBeVisible();
+});
+
+test("shows Beginner's anchor degree map while keeping Note + octave manual", async ({ page }) => {
+  await page.goto("/practice?key=C&mode=guide-path&path=seventh&assistance=beginner");
+
+  await expect(page.getByText("ii chord-tone map")).toBeVisible();
+  await expect(page.getByRole("button", { name: /Show Note \+ octave hint/ })).toBeVisible();
+  await expect(page.locator(".note-reveal")).toHaveCount(0);
 });
 
 test("presents microphone denial as a closed scoring state", async ({ page }) => {

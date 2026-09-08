@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_PREFERENCES, PREFERENCES_STORAGE_KEY, loadPreferences, savePreferences } from "./preferences";
+import {
+  DEFAULT_PREFERENCES,
+  LEGACY_PREFERENCES_STORAGE_KEY,
+  PREFERENCES_STORAGE_KEY,
+  loadPreferences,
+  savePreferences,
+} from "./preferences";
 
 function storage(): Storage {
   const values = new Map<string, string>();
@@ -41,5 +47,61 @@ describe("local preferences", () => {
     const store = storage();
     store.setItem(PREFERENCES_STORAGE_KEY, "not-json");
     expect(loadPreferences(store)).toEqual(DEFAULT_PREFERENCES);
+  });
+
+  it("migrates V1 preferences once without opting into Guide Path", () => {
+    const store = storage();
+    store.setItem(LEGACY_PREFERENCES_STORAGE_KEY, JSON.stringify({
+      key: "Bb",
+      targetFunction: "seventh",
+      showHint: true,
+      preferredInputId: "mic-2",
+      calibrationByDevice: {
+        "mic-2": {
+          status: "ready",
+          calibratedAt: 123,
+          deviceId: "mic-2",
+          sampleRate: 48000,
+          rmsDb: -25,
+          noiseDb: -60,
+          peak: 0.5,
+        },
+      },
+    }));
+
+    expect(loadPreferences(store)).toMatchObject({
+      key: "Bb",
+      targetFunction: "seventh",
+      practiceMode: "sevenths",
+      showHint: true,
+      preferredInputId: "mic-2",
+      guidePathStart: "seventh",
+      assistancePreset: "guided",
+    });
+    expect(store.getItem(PREFERENCES_STORAGE_KEY)).toContain('"practiceMode":"sevenths"');
+    expect(loadPreferences(store).calibrationByDevice["mic-2"]).toMatchObject({ sampleRate: 48000 });
+  });
+
+  it("sanitizes partial V2 data to safe setup defaults and never loads session state", () => {
+    const store = storage();
+    store.setItem(PREFERENCES_STORAGE_KEY, JSON.stringify({
+      key: "not-a-key",
+      practiceMode: "guide-path",
+      assistancePreset: "not-a-preset",
+      anchorMidi: 60,
+      currentTransition: "V->I",
+      calibrationByDevice: { broken: { status: "ready" } },
+    }));
+
+    const loaded = loadPreferences(store);
+    expect(loaded).toMatchObject({
+      key: "C",
+      practiceMode: "guide-path",
+      guidePathStart: "seventh",
+      assistancePreset: "guided",
+      calibrationByDevice: {},
+    });
+    expect(loaded).not.toHaveProperty("anchorMidi");
+    expect(loaded).not.toHaveProperty("currentTransition");
   });
 });
