@@ -10,6 +10,8 @@ First-class acceptance must include real-device/browser evidence for:
 
 Playwright/WebKit emulation is useful automation but does not replace real-device microphone acceptance.
 
+Use [the manual device checklist](./v1-manual-device-checklist.md) to capture the required Desktop Chrome, iPhone Safari, and iPad Safari evidence without recording raw microphone audio.
+
 ## Automated layers
 
 ### Music Core — unit
