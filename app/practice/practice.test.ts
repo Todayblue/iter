@@ -247,6 +247,26 @@ describe("Iter practice engine", () => {
     actor.stop();
   });
 
+  it("does not advance on a harmonic-wrong Guide Path attempt", () => {
+    const actor = createActor(createPracticeMachine({
+      key: keyFromName("C"),
+      practiceMode: "guide-path",
+      guidePathStart: "seventh",
+    })).start();
+    actor.send({ type: "START" });
+    actor.send({ type: "STABLE_NOTE", note: stableMidi(60, 30) });
+    actor.send({ type: "STABLE_NOTE", note: stableMidi(60, 31) });
+
+    expect(actor.getSnapshot().matches("guideTransition")).toBe(true);
+    expect(actor.getSnapshot().context.feedback).toMatchObject({
+      kind: "harmonic-wrong",
+      label: "4",
+    });
+    expect(actor.getSnapshot().context.sourceMidi).toBe(60);
+    expect(actor.getSnapshot().context.currentTransitionIndex).toBe(0);
+    actor.stop();
+  });
+
   it("rejects an anchor whose exact two-step path cannot fit frets 0–12", () => {
     const actor = createActor(createPracticeMachine({
       key: keyFromName("E"),
