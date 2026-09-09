@@ -26,6 +26,8 @@ export interface PracticeMachineInput {
   readonly guidePathStartFunction?: TargetFunction | "3" | "7";
   readonly assistancePreset?: AssistancePreset;
   readonly hintVisible?: boolean;
+  readonly initialChordIndex?: 0 | 1 | 2;
+  readonly curriculumClassicAssistance?: boolean;
   readonly successFeedbackMs?: number;
   readonly hearSettleMs?: number;
 }

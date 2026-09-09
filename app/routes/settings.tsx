@@ -13,7 +13,7 @@ import {
   ASSISTANCE_PRESET_OPTIONS,
   type AssistancePreset,
 } from "../practice";
-import { loadPreferences, savePreferences, type IterPreferences } from "../persistence";
+import { loadPreferences, resetLearningState, savePreferences, type IterPreferences } from "../persistence";
 
 export function meta({}: Route.MetaArgs) {
   return [{ title: "Settings · Iter" }];
@@ -22,6 +22,7 @@ export function meta({}: Route.MetaArgs) {
 export default function Settings() {
   const [preferences, setPreferences] = useState<IterPreferences>(() => loadPreferences());
   const [devices, setDevices] = useState<readonly AudioDevice[]>([]);
+  const [learningMessage, setLearningMessage] = useState("Learning progress is stored separately from practice and audio settings.");
   const [deviceMessage, setDeviceMessage] = useState("Device names appear after microphone permission is granted.");
 
   useEffect(() => {
@@ -47,6 +48,11 @@ export default function Settings() {
     setPreferences(updated);
     savePreferences(updated);
   }
+  function resetLearning(): void {
+    const reset = resetLearningState();
+    setLearningMessage(reset ? "Beginner Path progress reset. Practice settings and calibration were preserved." : "Learning progress could not be reset in this browser.");
+  }
+
 
   return (
     <main className="app-shell settings-shell">
@@ -220,13 +226,22 @@ export default function Settings() {
           </div>
         </section>
 
+        <section className="panel settings-card" aria-labelledby="learning-settings-title">
+          <div className="panel-heading">
+            <div><p className="eyebrow">Beginner Path</p><h2 id="learning-settings-title">Learning progress</h2></div>
+          </div>
+          <p className="settings-help">Resetting the path clears curriculum progress only. Free Practice choices, microphone input, and calibration stay unchanged.</p>
+          <button type="button" className="secondary-button" onClick={resetLearning}>Reset Beginner Path Progress</button>
+          <p className="microcopy" role="status">{learningMessage}</p>
+        </section>
+
         <section className="panel privacy-card" aria-labelledby="privacy-title">
           <p className="eyebrow">Privacy promise</p>
           <h2 id="privacy-title">Your guitar never leaves this tab.</h2>
           <ul className="privacy-list">
             <li><span aria-hidden="true">✓</span> Live audio is analyzed locally.</li>
             <li><span aria-hidden="true">✓</span> No upload, recording, or raw-audio storage path exists.</li>
-            <li><span aria-hidden="true">✓</span> Local storage contains only choices and calibration metadata.</li>
+            <li><span aria-hidden="true">✓</span> Local storage contains choices, calibration metadata, and minimal learning aggregates — never raw attempts.</li>
           </ul>
         </section>
       </div>

@@ -41,12 +41,13 @@ export function createPracticeMachine(input: PracticeMachineInput) {
   const guidePath = mode === "guide-path"
     ? resolveGuidePath(resolveInputGuidePath(input))
     : null;
+  const classicBaseline = input.curriculumClassicAssistance
+    ? assistancePreset === "beginner" ? 2 : assistancePreset === "guided" ? 1 : 0
+    : input.hintVisible ? 1 : 0;
   const guideTransitions = guidePath ? guidePathTransitions(progression, guidePath) : [];
   const initialHintLevel = mode === "guide-path"
     ? hintBaseline(assistancePreset, "anchor")
-    : input.hintVisible
-      ? 1
-      : 0;
+    : classicBaseline;
   const successFeedbackMs = input.successFeedbackMs ?? (mode === "guide-path" ? 1500 : 350);
   const hearSettleMs = input.hearSettleMs ?? 450;
 
@@ -57,7 +58,7 @@ export function createPracticeMachine(input: PracticeMachineInput) {
     practiceMode: mode,
     progression,
     // V1 starts by showing the V destination while the ii chord is the muted context.
-    chordIndex: 1,
+    chordIndex: input.initialChordIndex ?? 1,
     hintVisible: initialHintLevel > 0,
     hintLevel: initialHintLevel,
     baselineHintLevel: initialHintLevel,

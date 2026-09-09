@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
+import { freePracticeSuggestionFor, setSuggestedSkillCheck, type LearningTargetResult, type MilestoneId } from "../learning";
 import { useMachine } from "@xstate/react";
 import type { Route } from "./+types/practice";
 import {
@@ -37,7 +38,7 @@ import {
   type PracticeContext,
   type PracticeMode,
 } from "../practice";
-import { loadPreferences, savePreferences } from "../persistence";
+import { loadLearningState, loadPreferences, saveLearningState, savePreferences } from "../persistence";
 import { createPracticeMachine } from "../practice";
 
 export function meta({}: Route.MetaArgs) {
@@ -77,6 +78,12 @@ export default function Practice() {
   const [practiceSnapshot, sendPractice] = useMachine(practiceMachine);
   const [audioSnapshot, sendAudio] = useMachine(audioMachine);
   const [audioStatus, setAudioStatus] = useState<AudioPortStatus>({ status: "idle", deviceId: null });
+  const freeResultsRef = useRef<LearningTargetResult[]>([]);
+  const freeHintUsedRef = useRef(false);
+  const freeWrongAttemptsRef = useRef(0);
+  const freeHandledFeedbackRef = useRef<number | null>(null);
+  const freeCompletedRef = useRef(false);
+  const [skillCheckSuggestion, setSkillCheckSuggestionState] = useState<MilestoneId | null>(() => loadLearningState().state.suggestedSkillCheck);
   const [calibration, setCalibration] = useState<CalibrationMetadata | null>(null);
   const [isStarting, setIsStarting] = useState(false);
   const inputPortRef = useRef<BrowserAudioInputPort | null>(null);
@@ -117,6 +124,63 @@ export default function Practice() {
   const guideMap = !isGuideAnchor && activeTransition && guideMapSourceMidi !== null
     ? guidePathDegreeMap(activeTransition, guideMapSourceMidi)
     : null;
+
+  useEffect(() => {
+    if (context.baselineHintLevel > 0) {
+      freeHintUsedRef.current = true;
+    }
+  }, [context.baselineHintLevel]);
+
+  useEffect(() => {
+    if (!isGuidePath) return;
+    freeHintUsedRef.current = context.baselineHintLevel > 0;
+    freeWrongAttemptsRef.current = 0;
+    freeCompletedRef.current = false;
+  }, [context.round, isGuidePath]);
+
+  useEffect(() => {
+    const feedback = context.feedback;
+    if (feedback.kind === "none") {
+      if (!isGuidePath) freeCompletedRef.current = false;
+      return;
+    }
+    const noteId = "note" in feedback ? feedback.note.id : null;
+    if (noteId !== null && freeHandledFeedbackRef.current === noteId) return;
+    if (noteId !== null) freeHandledFeedbackRef.current = noteId;
+    if (
+      feedback.kind === "wrong" ||
+      feedback.kind === "harmonic-wrong" ||
+      feedback.kind === "wrong-register" ||
+      (feedback.kind === "anchor-wrong" && !feedback.reason)
+    ) {
+      freeWrongAttemptsRef.current += 1;
+    }
+    const completed = feedback.kind === "hit" ||
+      (feedback.kind === "path-hit" && context.currentTransitionIndex === 1);
+    if (!completed || freeCompletedRef.current) return;
+    freeCompletedRef.current = true;
+    const skill = freePracticeSkill(practiceMode, guidePathStart);
+    const result: LearningTargetResult = {
+      targetId: `free-${skill}-${freeResultsRef.current.length + 1}`,
+      skill,
+      completed: true,
+      independent: !freeHintUsedRef.current,
+      assisted: freeHintUsedRef.current,
+      firstTry: freeWrongAttemptsRef.current === 0,
+      skipped: false,
+    };
+    freeResultsRef.current = [...freeResultsRef.current, result];
+    const suggestion = freePracticeSuggestionFor(skill, freeResultsRef.current);
+    if (suggestion) {
+      const loaded = loadLearningState();
+      if (loaded.issue === null) saveLearningState(setSuggestedSkillCheck(loaded.state, suggestion));
+      setSkillCheckSuggestionState(suggestion);
+    }
+    if (!isGuidePath) {
+      freeHintUsedRef.current = context.baselineHintLevel > 0;
+      freeWrongAttemptsRef.current = 0;
+    }
+  }, [context.baselineHintLevel, context.currentTransitionIndex, context.feedback, guidePathStart, isGuidePath, practiceMode]);
 
   const beginAudio = useCallback(async (forceCalibration = false) => {
     if (isStarting) {
@@ -259,6 +323,7 @@ export default function Practice() {
   }
 
   function requestHint(): void {
+    if (nextHint !== null) freeHintUsedRef.current = true;
     if (isGuidePath) {
       sendPractice({ type: "REQUEST_HINT" });
       return;
@@ -267,6 +332,11 @@ export default function Practice() {
     savePreferences({ ...loadPreferences(), showHint: !context.hintVisible });
   }
 
+
+  function increaseHint(): void {
+    if (nextHint !== null) freeHintUsedRef.current = true;
+    sendPractice({ type: "REQUEST_HINT" });
+  }
   function setAssistancePreset(nextPreset: AssistancePreset): void {
     sendPractice({ type: "SET_ASSISTANCE_PRESET", preset: nextPreset });
     savePreferences({ ...loadPreferences(), assistancePreset: nextPreset });
@@ -292,7 +362,7 @@ export default function Practice() {
     activeTransition,
     guideMap,
     onRequestHint: requestHint,
-    onIncreaseHint: () => sendPractice({ type: "REQUEST_HINT" }),
+    onIncreaseHint: increaseHint,
   });
 
   return (
@@ -325,6 +395,16 @@ export default function Practice() {
           Stop session
         </button>
       </section>
+      {skillCheckSuggestion && (
+        <section className="panel skill-check-suggestion" role="status">
+          <div>
+            <p className="eyebrow">Beginner Path</p>
+            <strong>This skill is looking solid.</strong>
+            <span> Verify it with a short independent Skill Check before curriculum progress changes.</span>
+          </div>
+          <Link to={`/learn?placement=1&skill=${skillCheckSuggestion}`} className="secondary-button">Take Skill Check</Link>
+        </section>
+      )}
 
       {!isAudioReady && !isPaused && (
         <section className="setup-banner panel" aria-labelledby="audio-setup-title">
@@ -787,6 +867,12 @@ function safeKey(value: KeyName, fallback: KeyName) {
     return keyFromName(fallback);
   }
 }
+function freePracticeSkill(mode: PracticeMode, guidePathStart: TargetFunction): MilestoneId {
+  if (mode === "thirds") return "thirds";
+  if (mode === "sevenths") return "sevenths";
+  return guidePathStart === "third" ? "guide-3-7-3" : "guide-7-3-7";
+}
+
 
 function audioCopy(
   status: AudioPortStatus,

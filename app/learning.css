@@ -1,0 +1,396 @@
+.learning-home-card {
+  display: grid;
+  gap: 12px;
+  max-width: 520px;
+  margin-top: 28px;
+  padding: 22px;
+}
+
+.learning-home-card h2,
+.learning-heading h1,
+.learning-target h2,
+.learning-summary-card h1,
+.learning-decision h2 {
+  margin: 0;
+  color: var(--ink);
+  font-weight: 730;
+  letter-spacing: -0.055em;
+  line-height: 1.05;
+}
+
+.learning-home-card h2 {
+  font-size: clamp(1.6rem, 3vw, 2.3rem);
+}
+
+.learning-home-focus {
+  margin: 0;
+  color: var(--ink);
+  font-weight: 680;
+}
+
+.learning-home-actions,
+.learning-target-heading,
+.learning-progress-line,
+.learning-next-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.learning-home-actions {
+  align-items: stretch;
+  flex-wrap: wrap;
+}
+
+.learning-home-actions .primary-button {
+  flex: 1 1 230px;
+}
+
+.learning-shell {
+  padding-bottom: 64px;
+}
+
+.learning-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 30px;
+  padding: 72px 0 34px;
+}
+
+.learning-heading h1 {
+  max-width: 760px;
+  font-size: clamp(2.7rem, 6vw, 5.4rem);
+}
+
+.learning-heading p:not(.eyebrow) {
+  max-width: 680px;
+  margin: 16px 0 0;
+  color: var(--ink-soft);
+}
+
+.learning-storage-warning,
+.skill-check-suggestion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 22px;
+  padding: 16px 20px;
+  color: var(--ink-soft);
+}
+
+.learning-storage-warning strong,
+.skill-check-suggestion strong {
+  color: var(--ink);
+}
+
+.learning-layout {
+  display: grid;
+  grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+
+.learning-plan {
+  position: sticky;
+  top: 20px;
+  padding: 22px;
+}
+
+.learning-block-list,
+.learning-roadmap ol {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.learning-block-list li,
+.learning-roadmap li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-radius: 10px;
+  padding: 9px 10px;
+  color: var(--ink-soft);
+  font-size: 0.78rem;
+}
+
+.learning-block-list li {
+  justify-content: flex-start;
+}
+
+.learning-block-list li.is-current {
+  background: var(--mint);
+  color: var(--moss-dark);
+  font-weight: 720;
+}
+
+.learning-block-list li.is-complete {
+  color: var(--moss);
+}
+
+.learning-roadmap {
+  margin-top: 26px;
+  border-top: 1px solid var(--line);
+  padding-top: 22px;
+}
+
+.learning-roadmap small {
+  color: var(--ink-soft);
+  font-size: 0.62rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.learning-workspace {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+
+.learning-progress-line {
+  padding: 0 4px;
+  color: var(--ink-soft);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.learning-progress-line strong {
+  color: var(--moss-dark);
+}
+
+.learning-theory-card {
+  display: grid;
+  gap: 8px;
+  padding: 18px 20px;
+  color: var(--ink-soft);
+  line-height: 1.55;
+}
+
+.learning-theory-card strong {
+  color: var(--ink);
+}
+
+.learning-target {
+  display: grid;
+  gap: 22px;
+  min-height: 520px;
+  padding: clamp(24px, 4vw, 40px);
+}
+
+.learning-target-heading {
+  align-items: flex-start;
+}
+
+.learning-target h2 {
+  font-size: clamp(2rem, 5vw, 4rem);
+}
+
+.learning-target-count {
+  flex: 0 0 auto;
+  border-radius: 999px;
+  padding: 7px 11px;
+  background: var(--paper-deep);
+  color: var(--moss-dark);
+  font-size: 0.72rem;
+  font-weight: 720;
+}
+
+.learning-target .context-line {
+  justify-content: flex-start;
+}
+
+.learning-target .prompt-support {
+  max-width: 650px;
+  margin: 0;
+  color: var(--ink-soft);
+  line-height: 1.65;
+}
+
+.learning-target .exercise-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.learning-hint-summary,
+.learning-hint-panel {
+  display: grid;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+  color: var(--ink-soft);
+}
+
+.learning-hint-summary strong,
+.learning-hint-panel strong {
+  color: var(--ink);
+}
+
+.learning-hint-panel .fretboard {
+  margin-top: 10px;
+}
+
+.learning-decision {
+  display: grid;
+  gap: 18px;
+  padding: clamp(28px, 5vw, 54px);
+}
+
+.learning-decision h2 {
+  font-size: clamp(2.1rem, 5vw, 4rem);
+}
+
+.learning-decision p:not(.eyebrow) {
+  max-width: 680px;
+  color: var(--ink-soft);
+  line-height: 1.65;
+}
+
+.learning-summary-shell {
+  display: grid;
+  align-content: start;
+}
+
+.learning-summary-card {
+  display: grid;
+  gap: 20px;
+  max-width: 760px;
+  margin: 84px auto 0;
+  padding: clamp(30px, 6vw, 60px);
+}
+
+.learning-summary-card h1 {
+  font-size: clamp(2.7rem, 7vw, 5.5rem);
+}
+
+.learning-summary-card h1:focus {
+  outline: none;
+}
+
+.learning-summary-score {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.learning-summary-score strong {
+  color: var(--moss-dark);
+  font-size: 1.3rem;
+}
+
+.learning-next-card {
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 18px 0;
+}
+
+.learning-next-card span {
+  color: var(--ink-soft);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.learning-next-card strong {
+  color: var(--ink);
+}
+
+.skill-check-suggestion {
+  margin: 0 0 24px;
+}
+
+.skill-check-suggestion > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 5px;
+}
+
+.skill-check-suggestion .eyebrow {
+  flex: 1 0 100%;
+  margin-bottom: 2px;
+}
+
+.learning-target,
+.learning-summary-card,
+.learning-home-card {
+  animation: learning-enter 220ms ease-out both;
+}
+
+@keyframes learning-enter {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .learning-target,
+  .learning-summary-card,
+  .learning-home-card {
+    animation: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .learning-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .learning-plan {
+    position: static;
+  }
+
+  .learning-roadmap {
+    display: none;
+  }
+
+  .learning-block-list {
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .learning-heading,
+  .learning-target-heading,
+  .learning-storage-warning,
+  .skill-check-suggestion {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .learning-heading {
+    padding: 58px 0 28px;
+  }
+
+  .learning-heading h1 {
+    font-size: clamp(2.5rem, 13vw, 4rem);
+  }
+
+  .learning-target {
+    min-height: 0;
+    padding: 22px 18px;
+  }
+
+  .learning-target h2 {
+    font-size: clamp(2.3rem, 12vw, 3.6rem);
+  }
+
+  .learning-target-count {
+    align-self: flex-start;
+  }
+
+  .learning-target .exercise-actions > *,
+  .learning-summary-card .banner-actions > *,
+  .learning-decision .banner-actions > * {
+    flex: 1 1 100%;
+  }
+
+  .learning-summary-card {
+    margin-top: 48px;
+  }
+}

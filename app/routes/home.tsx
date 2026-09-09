@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
+import { milestoneDefinition } from "../learning";
 import type { Route } from "./+types/home";
 import {
   GUIDE_PATH_3_7_3,
@@ -13,7 +14,7 @@ import {
   type AssistancePreset,
   type PracticeMode,
 } from "../practice";
-import { savePreferences, loadPreferences } from "../persistence";
+import { loadLearningState, savePreferences, loadPreferences } from "../persistence";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -24,6 +25,19 @@ export function meta({}: Route.MetaArgs) {
 
 export default function Home() {
   const navigate = useNavigate();
+  const learning = loadLearningState();
+  const learningState = learning.state;
+  const learningTitle = learningState.foundationsCompleted
+    ? "Review Foundations"
+    : learningState.activeSession
+      ? "Continue your practice"
+      : "Continue Practice";
+  const activeLearningTitle = learningState.activeMilestone ? milestoneDefinition(learningState.activeMilestone).title : "Guide Tone Foundations";
+  const learningHref = learningState.activeSession?.kind === "placement"
+    ? learningState.activeSession.milestoneId
+      ? `/learn?placement=1&skill=${learningState.activeSession.milestoneId}`
+      : "/learn?placement=1"
+    : "/learn";
   const saved = loadPreferences();
   const [key, setKey] = useState<KeyName>(saved.key);
   const [targetFunction, setTargetFunction] = useState<TargetFunction>(saved.targetFunction);
@@ -101,6 +115,26 @@ export default function Home() {
             <span className="status-dot ready-dot" aria-hidden="true" />
             <span><strong>Microphone off</strong> · access and calibration begin after Start Practice. Audio stays on this device.</span>
           </div>
+          <section className="panel learning-home-card" aria-labelledby="learning-home-title">
+            <p className="eyebrow">Beginner Practice Path</p>
+            <h2 id="learning-home-title">{learningTitle}</h2>
+            <p className="learning-home-focus">{learningState.foundationsCompleted ? "3rds · 7ths · both Guide Paths · C / G / F" : activeLearningTitle}</p>
+            <p className="microcopy">A deterministic guided session with one clear next step · about 8 minutes.</p>
+            <div className="learning-home-actions">
+              <Link to={learningHref} className="primary-button">
+                {learningState.foundationsCompleted ? "Review foundations" : learningState.activeSession ? "Continue session" : "Start guided practice"}
+                <span aria-hidden="true">↗</span>
+              </Link>
+              {!learningState.foundationsCompleted && (
+                <Link to="/learn?placement=1" className="text-button">Find my starting point · ~2 min</Link>
+              )}
+            </div>
+            {learning.issue && (
+              <p className="microcopy" role="status">
+                {learning.issue === "unavailable" ? "Learning progress cannot be saved in this browser right now." : "Saved learning progress could not be restored; practice settings are unaffected."}
+              </p>
+            )}
+          </section>
         </div>
 
         <form
@@ -112,7 +146,7 @@ export default function Home() {
         >
           <div className="panel-heading">
             <div>
-              <p className="eyebrow">Start a session</p>
+              <p className="eyebrow">Free Practice</p>
               <h2>Choose your thread</h2>
             </div>
             <span className="session-number" aria-hidden="true">01</span>

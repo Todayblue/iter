@@ -367,4 +367,30 @@ describe("Iter practice engine", () => {
     expect(actor.getSnapshot().matches("guideTransition")).toBe(true);
     actor.stop();
   });
+
+  it("lets the curriculum choose the initial chord without changing the V1 default", () => {
+    const normal = createActor(createPracticeMachine({ key: keyFromName("C"), practiceMode: "thirds" })).start();
+    normal.send({ type: "START" });
+    expect(normal.getSnapshot().context.chordIndex).toBe(1);
+    normal.stop();
+
+    const curriculum = createActor(createPracticeMachine({ key: keyFromName("C"), practiceMode: "thirds", initialChordIndex: 0 })).start();
+    curriculum.send({ type: "START" });
+    expect(curriculum.getSnapshot().context.chordIndex).toBe(0);
+    curriculum.stop();
+  });
+
+  it("maps curriculum assistance onto the classic hint ladder without making Free Practice presets implicit", () => {
+    const free = createActor(createPracticeMachine({ key: keyFromName("C"), practiceMode: "thirds", assistancePreset: "beginner" })).start();
+    expect(free.getSnapshot().context.hintLevel).toBe(0);
+    free.stop();
+
+    const guided = createActor(createPracticeMachine({ key: keyFromName("C"), practiceMode: "thirds", assistancePreset: "guided", curriculumClassicAssistance: true })).start();
+    expect(guided.getSnapshot().context.hintLevel).toBe(1);
+    guided.stop();
+
+    const beginner = createActor(createPracticeMachine({ key: keyFromName("C"), practiceMode: "thirds", assistancePreset: "beginner", curriculumClassicAssistance: true })).start();
+    expect(beginner.getSnapshot().context.hintLevel).toBe(2);
+    beginner.stop();
+  });
 });
