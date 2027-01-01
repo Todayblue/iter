@@ -2,89 +2,106 @@
 
 **Find your way through music.**
 
-Iter is a web-based musicianship trainer for guitarists. V1 focuses on hearing, finding, and connecting 3rds and 7ths through major ii-V-I progressions while the browser listens to a real guitar.
+Iter is a browser-based musicianship trainer for guitarists. It helps players hear, find, and connect chord thirds and sevenths through major ii–V–I progressions, using a real guitar as the input.
 
-## V1 foundation
+[Open Iter](https://iter-pi.vercel.app/) · [Architecture](ARCHITECTURE.md) · [V1 Specification](docs/specs/v1.0.md)
 
-- All 12 keys with Third or Seventh practice sessions.
-- Major ii-V-I transition drills with Hear First and optional Hear Chord.
-- Stable Note-based microphone validation and automatic advancement.
-- Desktop Chrome, iPhone Safari, and iPad Safari are first-class V1 targets.
-- Raw microphone audio stays on-device and is not uploaded, saved, or recorded.
+## How it works
 
-## Stack
+1. Choose a key and practice either thirds or sevenths.
+2. Listen to the harmonic context and imagine the target note.
+3. Play a note on your guitar. Iter listens through your microphone.
+4. Get feedback and advance automatically when a stable note matches the target.
 
-- Node 24.20.x + pnpm 11.1.2.
-- React 19 + React Router 8 Framework Mode in SPA mode.
-- Vite 8 + Tailwind CSS 4 + shadcn/ui.
-- XState 5, Tonal, Tone.js, and native Web Audio / AudioWorklet.
-- Vitest, Testing Library, and Playwright.
+## Features
 
-## Getting Started
+- Major ii–V–I transition drills in all 12 keys.
+- Real-time, monophonic guitar pitch detection and stable-note validation.
+- Optional chord playback and responsive SVG fretboard hints.
+- Separate third and seventh practice sessions, with immediate feedback on wrong notes.
+- Local-first audio processing and preferences. Microphone audio is never uploaded, saved, or recorded.
 
-### Installation
+## Architecture
 
-Install the dependencies:
+Iter separates its music domain, audio processing, practice workflow, and UI so each can evolve independently.
+
+```text
+Microphone
+    |
+AudioWorklet -> Pitch detector -> Stable Note detector
+                                       |
+Music core ------------------> Practice engine (XState)
+                                       |
+                                  React UI
+```
+
+- **Music core** (`app/music`): pure TypeScript functions for pitches, intervals, chords, progressions, and fretboard mapping.
+- **Practice engine** (`app/practice`): XState machines own session state, answer validation, feedback, and progression.
+- **Audio** (`app/audio`): browser audio adapters, a YIN-style monophonic pitch detector, stability filtering, and playback isolation.
+- **Fretboard** (`app/fretboard`): responsive SVG visualization driven by the music domain.
+- **Persistence** (`app/persistence`): local preferences and calibration metadata; no backend or raw audio storage in V1.
+
+Raw pitch frames do not advance an exercise. Only a validated Stable Note is evaluated, and wrong notes, silence, and audio interruptions must not advance the session.
+
+## Tech stack
+
+| Area | Technology |
+| --- | --- |
+| Client | React 19, TypeScript, React Router 8 (SPA), Vite 8 |
+| UI | Tailwind CSS 4, shadcn/ui, SVG |
+| State & music | XState 5, Tonal, Tone.js |
+| Audio | Web Audio API, AudioWorklet |
+| Testing | Vitest, Testing Library, Playwright |
+
+## Getting started
+
+**Prerequisites:** Node.js 24.20.x and pnpm 11.1.2.
 
 ```bash
 pnpm install
-```
-
-### Development
-
-Start the development server with HMR:
-
-```bash
 pnpm dev
 ```
 
-Your application will be available at `http://localhost:5173`.
+Open `http://localhost:5173` and allow microphone access when prompted.
 
-## Building for Production
-
-Create a production build:
+To create a production build:
 
 ```bash
 pnpm build
 ```
 
-React Router SPA mode generates the deployable client app under `build/client/`, including `index.html`.
+The SPA build is generated in `build/client/`.
 
 ## Verification
 
-Run the local quality gate:
-
 ```bash
 pnpm verify
-```
-
-Run the browser smoke separately when browser-facing behavior changes:
-
-```bash
 pnpm test:e2e
 ```
 
-Playwright automation does not replace the real-device microphone acceptance required by `docs/testing/v1-acceptance.md`.
+`pnpm verify` runs the agent-skill consistency check, TypeScript checks, unit tests, and production build.
 
-## Project knowledge
+Playwright covers browser-facing behavior, but real-device microphone acceptance is a separate release gate. Desktop Chrome, iPhone Safari, and iPad Safari are the first-class V1 targets; V1 is designed for clean, monophonic guitar notes, not polyphonic transcription.
 
-- `CONTEXT.md` — domain vocabulary and invariants.
-- `docs/specs/v1.0.md` — V1 product contract.
-- `ARCHITECTURE.md` — module boundaries and dependency direction.
-- `docs/testing/v1-acceptance.md` — automated and real-device acceptance.
-- `AGENTS.md` — repository rules for coding agents.
+See the [acceptance strategy](docs/testing/v1-acceptance.md) for the required automated and real-device checks.
 
-## Agent skills
+## Project documentation
 
-Iter-specific skills are canonical under `agent-skills/`. Keep the Codex and Claude mirrors synchronized with:
+- [Domain context](CONTEXT.md) — vocabulary and product invariants.
+- [V1 product specification](docs/specs/v1.0.md) — detailed behavior and scope.
+- [Architecture](ARCHITECTURE.md) — module boundaries and dependency direction.
+- [Acceptance strategy](docs/testing/v1-acceptance.md) — verification requirements.
+- [Agent guide](AGENTS.md) — repository rules and development workflow.
+
+## Development workflow
+
+Project-specific agent skills are maintained in `agent-skills/` and mirrored to Codex and Claude:
 
 ```bash
 pnpm agent:sync
 pnpm agent:check
 ```
 
-The React Router skill generated by the official scaffold remains canonical under `.agents/skills/react-router` and is mirrored to Claude by the sync script.
+The React Router scaffold skill remains canonical under `.agents/skills/react-router` and is mirrored to Claude by the sync script.
 
-## Release discipline
-
-Review the actual Git diff and required verification evidence before committing. Commit and push are separate gates; pushing requires explicit authorization.
+Review the Git diff and required verification evidence before committing. Commit and push remain separate, explicit approval gates.
